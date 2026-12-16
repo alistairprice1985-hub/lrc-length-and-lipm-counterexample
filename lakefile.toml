@@ -1,0 +1,33 @@
+name = "lrc-lipm"
+version = "0.1.0"
+defaultTargets = ["H11", "LIPM", "Check"]
+
+# Mathlib is pinned to the exact commit the proofs were developed against.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "c5ea00351c28e24afc9f0f84379aa41082b1188f"
+
+# Exact maximum length of binary linear codes with distance at least four
+# and all-symbol locality (theorem `H11.exact_length` in H11/Codes.lean).
+[[lean_lib]]
+name = "H11"
+srcDir = "H11"
+roots = ["Binary", "Balance", "Columns", "Layers", "Incidence", "Envelope",
+         "Construction", "Maximum", "Redundancy", "Separation", "WordSum", "Codes"]
+
+# Counterexample to the letter-interaction-pattern-matrix isomorphism criterion
+# (theorems `LIPM.counterexample` and `LIPM.converse_false` in LIPM/LipmConclusion.lean).
+[[lean_lib]]
+name = "LIPM"
+srcDir = "LIPM"
+roots = ["LipmDefs", "LipmMasks", "LipmMoment", "LipmMass", "LipmDual", "LipmCover",
+         "LipmStrength", "LipmSpan", "LipmGenerators", "LipmAuditReed", "LipmAuditResidue",
+         "LipmCheck", "LipmExamples", "LipmDesignDefs", "LipmDesignColumns",
+         "LipmDesignRegular", "LipmDesignEntries", "LipmDesignTransport", "LipmDesign",
+         "LipmConclusion"]
+
+# Prints the axioms behind the headline theorems.
+[[lean_lib]]
+name = "Check"
+roots = ["Check"]

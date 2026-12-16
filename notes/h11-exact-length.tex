@@ -1,0 +1,372 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{alltt}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!55!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\Nbq}{N(b,q)}
+\newcommand{\nr}{$^{\dagger}$}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\repo}{\url{https://github.com/alistairprice1985-hub/lrc-length-and-lipm-counterexample}}
+\setlist{nosep,leftmargin=1.6em}
+
+\hypersetup{pdftitle={The exact maximum length of binary linear codes with minimum distance four and all-symbol locality},
+  pdfauthor={AI-generated; research process designed and run by Alistair David Bates Price},
+  pdfsubject={Machine-checked theorem on binary locally repairable codes}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries The exact maximum length of binary linear codes\\[2pt] with minimum distance four and all-symbol locality\par}
+\vspace{6pt}
+{\large A machine-checked theorem produced by an autonomous AI system\par}
+\vspace{10pt}
+{\normalsize
+Mathematics and Lean formalisation: OpenAI Codex (GPT-6.3 Astra), working autonomously\\
+Exposition, literature comparison and independent checks: Claude Fable 5.2 (Anthropic)\\
+Research process designed and run by Alistair David Bates Price\\[4pt]
+16 December 2026\par}
+\end{center}
+
+\begin{tcolorbox}[colback=black!3,colframe=black!45,boxrule=0.5pt,arc=1.5pt,left=6pt,right=6pt,top=4pt,bottom=4pt]
+\small\textbf{How this note was produced.}
+The theorem, its proof and the Lean formalisation were produced by an AI system working in an
+autonomous research loop. The loop was designed and run by Alistair David Bates Price, who is not a
+mathematician and claims no authorship of the mathematics. A second AI system wrote this note,
+compared the result with the literature, rebuilt the formal proof from source and ran the checks in
+Section~\ref{sec:checks}. \textbf{No human specialist has reviewed the mathematics or this note.}
+The literature comparison is a bounded search, not a determination of priority.
+\end{tcolorbox}
+
+\begin{abstract}\noindent
+For every $b\ge 1$ and $q\ge 1$ we give the largest length $\Nbq$ of a binary linear code with at
+most $b$ redundant bits, minimum distance at least four, and all-symbol locality $r=q-1$, where
+repair sets may overlap. With $N=2^b$,
+$\Nbq=\min\{N/2,\ q+\lfloor N/4\rfloor\}$ when $8q\ge N$, and
+$\Nbq=\max\{\,jq,\ \lfloor (j+1)(q+2^{\,b-j})/3\rfloor\,\}$ with $j=\lfloor\log_2(N/q)\rfloor$ when $8q<N$.
+The proof is formalised in Lean~4 with Mathlib and compiles from source; the only axioms used are the three
+standard ones. The first case, and the term $jq$ of the second, correspond to constructions and bounds already
+in the literature; the second term, and the upper bound in the second case, appear to be new.
+The formula answers, for binary codes of distance four, the question left open by
+Li, Yang, Rao and Fu (2021): of the twelve codes with locality at least four that they list as not attaining the
+Cadambe--Mazumdar bound, five have strictly smaller optimal locality and seven are locality-optimal.
+The theorem, its proof and the formalisation were produced by an AI system (OpenAI Codex) in an autonomous
+research process designed and run by Alistair David Bates Price; this note was written by a second AI system
+(Claude); no human specialist has reviewed either.
+\end{abstract}
+
+\section{Statement}
+
+A binary linear code $C\subseteq\F^n$ has \emph{redundancy} $n-\dim C$. Coordinate $i$ has
+\emph{locality} $r$ if there is a set $R_i$ of at most $r$ other coordinates such that, for codewords
+$c,c'\in C$, agreement on $R_i$ forces $c_i=c'_i$. The code has \emph{all-symbol locality} $r$ if every
+coordinate does. We write $q=r+1$ for the size of a repair set together with its symbol. The sets $R_i$ are
+not assumed disjoint, and the recovery rule is an arbitrary function; for linear codes this is equivalent to
+asking for a parity check of weight at most $q$ through every coordinate.
+
+For integers $b,q\ge 1$ let $\Nbq$ be the largest $n$ for which there is a binary linear code of length $n$
+with redundancy at most $b$, minimum distance at least four and all-symbol locality $q-1$.
+
+\begin{theorem}[\lean{H11.exact\_length}]\label{thm:main}
+Let $b,q\ge 1$ and $N=2^b$. Then
+\[
+\Nbq=\begin{cases}
+\min\bigl\{\,N/2,\ q+\lfloor N/4\rfloor\,\bigr\}, & 8q\ge N,\\[5pt]
+\max\Bigl\{\,jq,\ \Bigl\lfloor \dfrac{(j+1)\,(q+2^{\,b-j})}{3}\Bigr\rfloor\Bigr\}, & 8q<N,
+\end{cases}
+\]
+where, in the second case, $j=\lfloor\log_2(N/q)\rfloor$, so that $3\le j\le b$ and $2^{\,b-j-1}<q\le 2^{\,b-j}$.
+Moreover a code of length $\Nbq$ can be chosen so that the columns of a parity-check matrix all lie on
+one affine hyperplane missing the origin; equivalently the all-ones word is a parity check and every codeword
+has even weight.
+\end{theorem}
+
+\begin{corollary}\label{cor:iff}
+A binary linear code of length $n$ with redundancy at most $b$, minimum distance at least four and
+all-symbol locality $q-1$ exists if and only if $n\le\Nbq$.
+\end{corollary}
+
+Corollary~\ref{cor:iff} follows at once, since deleting columns of a parity-check matrix preserves all three
+conditions. It is not part of the original formalisation; it was added, and machine-checked, in the file
+\lean{Check.lean} of the repository. In the usual notation, an $[n,k,d;r]$ binary code with $d\ge 4$ therefore
+satisfies $n\le N(n-k,\,r+1)$, and for a given length and redundancy the least possible locality is
+$\min\{q:\Nbq\ge n\}-1$.
+
+\begin{remark}
+In the second case put $B=2^{\,b-j}$, so $B/2<q\le B$. The second term exceeds $jq$ exactly when
+$(j+1)(q+B)\ge 3jq+3$, which up to rounding is $q<(j+1)B/(2j-1)$. Since $(j+1)/(2j-1)$ lies between
+$\tfrac12$ and $\tfrac45$ for $j\ge3$, the second term is the larger one in the lower part of every dyadic range
+of $q$. For example $N(6,5)=17$, $N(7,5)=21$ and $N(8,5)=26$, where $jq$ is $15$, $20$ and $25$.
+\end{remark}
+
+\section{Relation to earlier work}\label{sec:prior}
+
+Papers marked \nr\ were not read in full by the system that wrote this note; statements about them rest on
+abstracts, bibliographic records or the accounts of them in the papers that were read.
+
+\paragraph{Bounds.} Locality was introduced by Gopalan, Huang, Simitci and Yekhanin~\cite{GHSY}\nr, with a
+Singleton-type bound that ignores the field size. Cadambe and Mazumdar~\cite{CM}\nr\ gave the first bound that
+depends on the field: a binary $[n,k,d;r]$ code has
+$k\le\min_{t\ge1}\,[\,tr+k_{\mathrm{opt}}(n-t(r+1),d)\,]$, where $k_{\mathrm{opt}}(n,d)$ is the largest
+dimension of a binary code of length $n$ and distance $d$. For binary codes of distance at least five,
+Wang, Zhang and Lin~\cite{WZL} gave an explicit upper bound on the dimension for arbitrary repair groups (read
+as the arXiv preprint; their 2019 journal paper~\cite{WZLj}\nr\ was not read). Ma and Ge~\cite{MaGe} treat
+disjoint repair groups.
+None of these gives the exact value at distance four.
+
+\paragraph{The nearest prior work.} Li, Yang, Rao and Fu~\cite{LYRF} (read in full) study exactly this
+problem. Writing $m=n-k$, they construct a binary $[n,n-m,4;r]$ code for every admissible length:
+locality $1$ for $m+2\le n\le 2(m-1)$ (their Lemma~2), optimal locality $2$ and $3$ on the next two ranges
+(Lemma~3), and, for $4(m-2)<n\le 2^{m-1}$, locality $\lceil n/(m-i)\rceil-1$ when
+$2^{\,i-1}(m-i+1)<n\le 2^{\,i}(m-i)$ with $3\le i\le m-3$, and locality $2^{m-2}-1-(2^{m-1}-n)$ on the top range
+$3\cdot2^{m-3}<n\le2^{m-1}$ (Theorem~1). They prove that most of these codes attain the Cadambe--Mazumdar
+bound and, for $n\le256$, list seventeen distance-optimal codes that do not (Theorem~3). Their closing section
+leaves open whether the locality of those codes can be improved or is optimal. They credit the top range, for
+$m\le 9$, to a 2017 master's thesis of Rao\nr\ (their reference~[15]), and the family $n=(r+1)l$ to
+Hao, Xia and Chen\nr\ (their~[20]) and to Shahabinejad, Khabbazian and Ardakani~\cite{SKA}\nr.
+
+In the language of Section~\ref{sec:proof}, their Theorem~1 uses \emph{unit columns} only, except on the top
+range, where three visible coordinates carry unit columns and columns of visible weight three. This gives
+exactly the first case of Theorem~\ref{thm:main} and the term $jq$ of the second.
+
+\paragraph{What Theorem~\ref{thm:main} adds.}
+\begin{enumerate}[label=(\alph*)]
+\item \emph{A matching upper bound for every $b$ and $q$.} Attaining the Cadambe--Mazumdar bound means that the
+dimension is largest for the given length, distance and locality. It does not mean that the locality is least
+for the given length and dimension: the $[17,11,4;5]$ and $[21,14,4;5]$ codes of~\cite{LYRF} attain that bound,
+yet $[17,11,4;4]$ and $[21,14,4;4]$ codes exist. Conversely the exact value can lie strictly below what that
+bound allows (Table~\ref{tab:lengths}).
+\item \emph{A new construction}, with $j+1$ visible coordinates, all unit columns, and a balanced family of
+columns of visible weight three. It is longer than the unit construction whenever the second term of the
+formula exceeds $jq$.
+\item \emph{The seventeen codes of \cite[Theorem~3]{LYRF}} are settled (Table~\ref{tab:seventeen}).
+\end{enumerate}
+For $5\le m\le14$ there are $16{,}263$ pairs $(m,n)$ with $m+2\le n\le2^{m-1}$. For each pair let $r^*(m,n)$ be
+the least locality of a code of length $n$ with redundancy at most $m$ and distance at least four, as given by
+Corollary~\ref{cor:iff}. Then $r^*$ equals the locality of the construction in~\cite{LYRF} for $13{,}356$ pairs
+and is strictly smaller for $2{,}907$. It is never larger, as it could not be if both results are correct. The
+two agree on all $195$ pairs where the locality in~\cite{LYRF} is at most three, which is where that paper
+proves optimality, and on all $4{,}092$ pairs of the top range.
+The largest differences occur just above $n=2^{\,i}(m-i)$: for $m=8$, the construction of~\cite{LYRF} has
+locality $15$ at $n=64$ and $21$ at $n=65$, where the least locality is $16$.
+
+\begin{table}[t]\centering\small
+\caption{Longest length with redundancy at most $b$, distance at least four and repair sets of size at most $q$:
+the construction of~\cite{LYRF}, the exact value $\Nbq$, and the largest length not excluded by the
+Cadambe--Mazumdar bound (evaluated with $k_{\mathrm{opt}}(n,4)$ from~\cite[Corollary~1]{LYRF}).}\label{tab:lengths}
+\begin{tabular}{@{}l*{9}{r}@{}}
+\toprule
+$b=7$\hfill $q=$ & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\
+\midrule
+construction of \cite{LYRF} & 20 & 20 & 24 & 28 & 32 & 32 & 32 & 33 & 36\\
+exact, $N(7,q)$ & 20 & \textbf{21} & 24 & 28 & 32 & \textbf{33} & \textbf{34} & \textbf{36} & \textbf{37}\\
+Cadambe--Mazumdar & 20 & 23 & 26 & 29 & 32 & 34 & 36 & 38 & 40\\
+\midrule
+$b=8$\hfill $q=$ & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\
+\midrule
+construction of \cite{LYRF} & 24 & 25 & 30 & 35 & 40 & 40 & 40 & 44 & 48\\
+exact, $N(8,q)$ & 24 & \textbf{26} & 30 & 35 & 40 & \textbf{41} & \textbf{43} & \textbf{45} & 48\\
+Cadambe--Mazumdar & 24 & 28 & 32 & 36 & 40 & 43 & 46 & 49 & 52\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]\centering\small
+\caption{The seventeen codes of \cite[Theorem~3]{LYRF}: locality listed there and least locality by
+Theorem~\ref{thm:main}. ``CM'' records whether an optimal code attains the Cadambe--Mazumdar bound. Explicit
+codes for the five improved rows are in the repository and were verified independently of Lean.}\label{tab:seventeen}
+\begin{tabular}{@{}lccl@{\qquad}lccl@{}}
+\toprule
+$[n,k]$ & listed & least & & $[n,k]$ & listed & least & \\
+\midrule
+$[13,6]$ & 2 & 2 & optimal (known) & $[36,26]$ & 5 & 5 & optimal (new)\\
+$[16,9]$ & 3 & 3 & optimal (known) & $[37,27]$ & 5 & 5 & optimal (new)\\
+$[19,11]$ & 3 & 3 & optimal (known) & $[38,28]$ & 5 & 5 & optimal (new)\\
+$[20,12]$ & 3 & 3 & optimal (known) & $[43,33]$ & 6 & 6 & optimal (new)\\
+$[24,15]$ & 3 & 3 & optimal (known) & $[65,54]$ & 9 & \textbf{8} & improved; CM\\
+$[26,18]$ & 5 & \textbf{4} & improved; CM & $[66,55]$ & 9 & \textbf{8} & improved; CM\\
+$[31,22]$ & 5 & 5 & optimal (new) & $[71,60]$ & 10 & 10 & optimal (new)\\
+$[32,23]$ & 5 & 5 & optimal (new) & $[145,132]$ & 18 & \textbf{16} & improved; CM\\
+ & & & & $[146,133]$ & 18 & \textbf{16} & improved; CM\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Tables of best known locality.} The 2023 tables of Yang, Li, Fu, Yang and Rao~\cite{YLFYR} (read
+as the 2022 preprint, and the journal text in part) give locality $5$ for $[17,11,4]$, $[21,14,4]$ and
+$[26,18,4]$; locality $4$ is attained in all three. Their authors note that some entries may be reducible.
+
+\paragraph{Caps.} A parity-check matrix of a distance-four code is a cap in $\mathrm{PG}(b-1,2)$, and the
+structure of large caps is classical (Davydov and Tombak~\cite{DT}\nr; Bruen, Haddad and Wehlau~\cite{BHW}\nr).
+Theorem~\ref{thm:main} solves the extremal problem for caps in which every point lies on the complement of a
+hyperplane that meets the cap in at most $q$ points. No statement of this problem was found in the cap literature.
+
+\paragraph{Formal libraries.} The equivalence between locality and a light parity check through each
+coordinate, which the formalisation proves for its own definitions, is also formalised in Google DeepMind's
+\texttt{formal-papers} repository (\lean{LinearCode.hasBoundedLocality\_iff\_hasLocality}), in public commits
+dated four days before this project began. No public Lean repository examined states Theorem~\ref{thm:main}.
+
+\paragraph{Search boundary.} The literature was searched on 16 December 2026 through web search, arXiv,
+the OpenAlex list of works citing~\cite{LYRF}, and the Scite, SciSpace and alphaXiv indexes, in English, under the
+vocabularies of locality and of caps; Lean code was searched in mathlib4, DeepMind's and OpenAI's public
+repositories, and by GitHub code search. No earlier statement of the formula was found. That is evidence of
+novelty only within those searches. Two master's theses of the group of~\cite{LYRF} (in Chinese) were not available.
+
+\section{Outline of the proof}\label{sec:proof}
+
+This outline follows the Lean source, whose file names are given in brackets. It is a reading of that source by
+the system that wrote this note; the source is the authoritative proof.
+
+\paragraph{Codes and columns [\lean{Codes}, \lean{Redundancy}, \lean{Separation}, \lean{WordSum}].}
+A code with redundancy at most $b$ is the kernel of a parity-check matrix with $b$ rows. Distance at least four
+says that its set $C\subseteq\F^b$ of columns consists of distinct vectors with $x+y\notin C$ for all
+$x,y\in C$ (so $0\notin C$). Coordinate $x\in C$ has a repair set of size at most $q-1$ if and only if some
+linear form $f$ has $f(x)=1$ and $|\{y\in C:f(y)=1\}|\le q$; call $f$ a \emph{light check} through $x$. Thus
+$\Nbq$ is the largest size of such a set $C$ in which every point lies on a light check
+(\lean{H11.equivalence}).
+
+\paragraph{Constructions [\lean{Construction}, \lean{Balance}].} Split the $b$ coordinates into $r$
+\emph{visible} and $b-r$ \emph{hidden} ones. A \emph{unit column} has one visible $1$; a \emph{triple column} has
+three. Any hidden part is allowed. All such columns have odd visible weight, so the sum of two of them is not
+one of them, and they lie on a common affine hyperplane. Each visible coordinate is a check, whose weight is
+the number of columns it meets.
+\begin{itemize}
+\item $r=j$, and the same $q\le 2^{\,b-j}$ hidden labels over each visible coordinate: $jq$ columns, checks of weight $q$.
+\item $r=j+1$, all $A=2^{\,b-j-1}$ labels over each visible coordinate, and $\lfloor (j+1)(q-A)/3\rfloor$ triple
+columns chosen so that each visible coordinate lies in at most $q-A$ of them: list the visible coordinates
+cyclically $q-A$ times, cut the list into consecutive blocks of three, and give the blocks that start in the
+same round the same hidden label. This gives $\lfloor (j+1)(q+2A)/3\rfloor$ columns.
+\item For $8q\ge N$: $r=2$ with all labels when $q\ge N/4$, and $r=3$ with all labels and $q-N/8$ triples otherwise.
+\end{itemize}
+
+\paragraph{Upper bound for $8q\ge N$ [\lean{Maximum}, \lean{basic\_bound}].} A non-empty $C$ is disjoint from
+its translate by one of its points, so $|C|\le N/2$. If $f$ is a light check through a point of $C$, the part of
+$C$ in the kernel of $f$ is disjoint from its translate inside that kernel, so it has at most $N/4$ points, and
+$|C|\le q+N/4$.
+
+\paragraph{Upper bound for $8q<N$ [\lean{Columns}, \lean{Layers}, \lean{Incidence}, \lean{Envelope}, \lean{Binary}].}
+Choose a set $F$ of light checks covering $C$ with $r=|F|$ least. Each $f\in F$ then has a \emph{private}
+column $p_f\in C$ on which no other member of $F$ is $1$. For $x\in\F^b$ let its \emph{mark} be the set of
+checks in $F$ equal to $1$ at $x$. Translation by $p_f$ toggles $f$ in the mark, so each of the $2^r$ marks
+occurs exactly $2^{\,b-r}$ times in $\F^b$, and $r\le b$. Let $N_i$ be the number of columns whose mark has
+size $i$. Then $N_0=0$ and, with $A=2^{\,b-r}$,
+\begin{align*}
+&N_i\le\tbinom{r}{i}A, \qquad
+(i+1)N_{i+1}+(r-i)N_i\le(i+1)\tbinom{r}{i+1}A,\\
+&N_1\le(r-1)A\ \text{ if } N_2>0, \qquad
+t\,n\le rq+\sum_{i<t}(t-i)N_i\ \text{ for every } t\ge0 .
+\end{align*}
+The second holds because translation by $p_f$ sends the columns of layer $i$ outside $f$ injectively to points
+of layer $i+1$ inside $f$ that are not columns. The last is a double count: the checks in $F$ have total weight
+at most $rq$. A purely arithmetic lemma (\lean{H11.envelope}) then shows that these inequalities force
+$n\le\max\{jq,\lfloor(j+1)(q+2^{\,b-j})/3\rfloor\}$ for every $j$ with $3\le j\le b$. If $r\le j$ take $t=1$.
+If $r=j+1$ take $t=3$ when $N_2=0$ and $t=2$ otherwise. If $r\ge j+2$ one needs a threshold $t$ with
+$r<jt$ and $(j+1)t\le3r$ for which the bound on $\sum_{i<t}(t-i)N_i$ is small enough; such a $t$ is shown to
+exist for every $r$ by an induction $r\mapsto r+j$, $t\mapsto t+1$ from finitely many seeds, with eleven small
+pairs $(j,r)$ handled by the second inequality. The finite seed checks are evaluated by the Lean kernel.
+Taking $j=\lfloor\log_2(N/q)\rfloor$ matches the constructions.
+
+\section{The formalisation}\label{sec:lean}
+
+The statement in the Lean source, with $V$ a countable set of coordinate labels, words written as their
+supports and $\Delta$ the symmetric difference, is:
+\begin{alltt}\small
+def Recovery (U : Finset V) (D : Finset (Finset V)) (q : \(\mathbb{N}\)) : Prop :=
+  \(\forall\) i \(\in\) U, \(\exists\) R \(\subseteq\) U, i \(\notin\) R \(\wedge\) R.card \(\le\) q-1 \(\wedge\)
+    \(\forall\) x \(\in\) D, \(\forall\) y \(\in\) D, (\(\forall\) k \(\in\) R, k \(\in\) x \(\leftrightarrow\) k \(\in\) y) \(\to\) (i \(\in\) x \(\leftrightarrow\) i \(\in\) y)
+
+def HasCode (b q n : \(\mathbb{N}\)) : Prop :=
+  \(\exists\) (U : Finset V) (D : Finset (Finset V)), U.card = n \(\wedge\)
+    (\(\forall\) x \(\in\) D, x \(\subseteq\) U) \(\wedge\) \(\emptyset\) \(\in\) D \(\wedge\) (\(\forall\) x \(\in\) D, \(\forall\) y \(\in\) D, x \(\Delta\) y \(\in\) D) \(\wedge\)
+    2^U.card \(\le\) 2^b * D.card \(\wedge\) (\(\forall\) x \(\in\) D, x \(\ne\) \(\emptyset\) \(\to\) 4 \(\le\) x.card) \(\wedge\) Recovery U D q
+
+def bound (b q : \(\mathbb{N}\)) : \(\mathbb{N}\) :=
+  if 2^b \(\le\) 8*q then min (2^b/2) (q+2^b/4)
+  else
+    let j := (2^b/q).log2
+    max (j*q) ((j+1)*(q+2^(b-j))/3)
+
+theorem exact_length (hb : 0 < b) (hq : 0 < q) :
+    (\(\forall\) n, HasCode b q n \(\to\) n \(\le\) bound b q) \(\wedge\)
+    HasCode b q (bound b q) \(\wedge\) OddPossible b q (bound b q)
+\end{alltt}
+The proof occupies twelve files and $2{,}120$ lines, importing only Mathlib. It was developed with
+Lean~4.30.0 and Mathlib at commit \texttt{c5ea00351c28}. For this note the twelve files were copied unchanged
+(their SHA-256 hashes equal those of the project's own verification record) into a new Lake package and
+built from source on a clean Linux machine with the same pinned versions. The build succeeds, and
+\lean{\#print axioms H11.exact\_length} reports \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}
+only. The source contains no \lean{sorry}, no added axiom and no \lean{native\_decide}; finite arithmetic
+certificates are discharged by \lean{decide +kernel}. The repository is \repo.
+
+\section{Independent checks}\label{sec:checks}
+
+These checks were written for this note, use no Lean, and are in the directory \texttt{checks} of the repository.
+\begin{itemize}
+\item \emph{Exhaustive search, both directions.} For $b=3,4,5$ every admissible column set was enumerated
+($64$, $3{,}049$ and $2{,}534{,}530$ sets); the largest size agrees with the formula for all $28$ values of $(b,q)$.
+\item \emph{Exact branch and bound, both directions.} For $b=6$ with $q\le7$ and $b=7$ with $q\le8$ a code of
+length $\Nbq$ was found and every code one longer was excluded, in all $15$ cases. For $b=7$ and
+$9\le q\le15$ codes of length $\Nbq$ were found, and the exclusion did not finish in the time allowed.
+\item \emph{Constructions.} For every $b\le10$ and every $q\le2^b$ ($2{,}046$ cases) the construction of
+Section~\ref{sec:proof} was built and verified from first principles, by search over all $2^b-1$ parity checks.
+\item \emph{Seven explicit codes} were built and verified to have rank exactly $n-k$, distance exactly four,
+no zero coordinate and the stated locality: $[17,11,4;4]$, $[21,14,4;4]$, $[26,18,4;4]$, $[65,54,4;8]$,
+$[66,55,4;8]$, $[145,132,4;16]$ and $[146,133,4;16]$.
+\end{itemize}
+The first two items test the upper bound only for $b\le7$. For larger $b$ it rests on the Lean proof.
+
+\section{Provenance and credit}\label{sec:credit}
+
+The result comes from an experiment by Alistair David Bates Price, who is not a mathematician, to test
+whether a current AI model on a consumer subscription can produce new mathematics. He
+wrote the mandate under which the agent worked: an open-ended instruction to look for new mathematics, with
+proofs checked in Lean, adversarial self-review, and a label on every result that its priority is unresolved.
+He ran the agent, and he commissioned the assessment and this release. The mandate does not mention coding
+theory; the agent chose the problem, found the statement, and wrote the proofs and the formalisation.
+According to the project's git history the Lean proof of Theorem~\ref{thm:main} reached its final form on
+14 December 2026. The Codex configuration on his machine names the model GPT-6.3 Astra; the project files
+do not record it.
+
+Credit for the mathematics therefore belongs to no human author. Mr Price's contribution is the design and
+operation of the process. This note, the comparison with the literature and the checks in
+Section~\ref{sec:checks} were produced by Claude Fable 5.2 at his request, on 16 December 2026. Corrections
+are welcome through the repository's issue tracker. Nothing here has been refereed.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{BHW} A. A. Bruen, L. Haddad, D. L. Wehlau, Binary codes and caps, \emph{J. Combin. Des.} 6 (1998) 275--284.
+\href{https://doi.org/10.1002/(SICI)1520-6610(1998)6:4<275::AID-JCD5>3.0.CO;2-C}{doi:10.1002/(SICI)1520-6610(1998)6:4<275::AID-JCD5>3.0.CO;2-C}. \nr
+\bibitem{CM} V. R. Cadambe, A. Mazumdar, Bounds on the size of locally recoverable codes, \emph{IEEE Trans. Inform. Theory} 61 (2015) 5787--5794.
+\href{https://doi.org/10.1109/TIT.2015.2477406}{doi:10.1109/TIT.2015.2477406}. \nr
+\bibitem{DT} A. A. Davydov, L. M. Tombak, Quasiperfect linear binary codes with distance 4 and complete caps in projective geometry, \emph{Probl. Peredachi Inf.} 25 (1989), no.~4, 11--23; English translation in \emph{Problems Inform. Transmission} 25 (1989), no.~4, 265--275.
+\url{https://www.mathnet.ru/eng/ppi669}. \nr
+\bibitem{GHSY} P. Gopalan, C. Huang, H. Simitci, S. Yekhanin, On the locality of codeword symbols, \emph{IEEE Trans. Inform. Theory} 58 (2012) 6925--6934.
+\href{https://doi.org/10.1109/TIT.2012.2208937}{doi:10.1109/TIT.2012.2208937}. \nr
+\bibitem{LYRF} R. Li, S. Yang, Y. Rao, Q. Fu, On binary locally repairable codes with distance four, \emph{Finite Fields Appl.} 72 (2021) 101793.
+\href{https://doi.org/10.1016/j.ffa.2020.101793}{doi:10.1016/j.ffa.2020.101793}.
+\bibitem{MaGe} J. Ma, G. Ge, Optimal binary linear locally repairable codes with disjoint repair groups, \emph{SIAM J. Discrete Math.} 33 (2019) 2509--2529.
+\href{https://doi.org/10.1137/19M1248443}{doi:10.1137/19M1248443}. Read as arXiv:1711.07138.
+\bibitem{SKA} M. Shahabinejad, M. Khabbazian, M. Ardakani, A class of binary locally repairable codes, \emph{IEEE Trans. Commun.} 64 (2016) 3182--3193.
+\href{https://doi.org/10.1109/TCOMM.2016.2581163}{doi:10.1109/TCOMM.2016.2581163}. \nr
+\bibitem{WZL} A. Wang, Z. Zhang, D. Lin, Bounds and constructions for linear locally repairable codes over binary fields, arXiv:1701.05989v2 (2017),
+\url{https://arxiv.org/abs/1701.05989}; also in \emph{Proc. IEEE Int. Symp. Inform. Theory (ISIT)}, 2017, 2033--2037,
+\href{https://doi.org/10.1109/ISIT.2017.8006886}{doi:10.1109/ISIT.2017.8006886}. Read as the arXiv preprint.
+\bibitem{WZLj} A. Wang, Z. Zhang, D. Lin, Bounds for binary linear locally repairable codes via a sphere-packing approach, \emph{IEEE Trans. Inform. Theory} 65 (2019) 4167--4179.
+\href{https://doi.org/10.1109/TIT.2019.2895315}{doi:10.1109/TIT.2019.2895315}. \nr
+\bibitem{YLFYR} R. Yang, R. Li, Q. Fu, S. Yang, Y. Rao, On locality of binary distance-optimal codes, \emph{Cryptogr. Commun.} 16 (2024) 49--69 (online 2023).
+\href{https://doi.org/10.1007/s12095-023-00626-6}{doi:10.1007/s12095-023-00626-6}. Read as the 2022 Research Square preprint; the journal text in part.
+\end{thebibliography}
+
+\end{document}
