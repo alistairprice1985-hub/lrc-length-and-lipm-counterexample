@@ -16,7 +16,7 @@ Let `N(b, q)` be the largest length of a binary linear code with at most `b` red
 - if `8q < N`: `N(b, q) = max(j*q, floor((j+1)*(q + 2^(b-j)) / 3))`, where `j = floor(log2(N/q))`.
 
 Lean: theorem `H11.exact_length` in `H11/Codes.lean`; the formula is `H11.bound` in `H11/Maximum.lean`.
-Note: [`notes/h11-exact-length.pdf`](notes/h11-exact-length.pdf).
+Note: [`notes/h11-exact-length.pdf`](notes/h11-exact-length.pdf), also on the alphaXiv AI Track at <https://www.alphaxiv.org/abs/2612.exact-length-binary-codes-distance-four-locality>.
 
 The first case, and the term `j*q`, correspond to constructions and bounds already in the literature. The second term, and the upper bound in the second case, appear to be new. The nearest prior work is Li, Yang, Rao and Fu, *On binary locally repairable codes with distance four*, Finite Fields Appl. 72 (2021) 101793, which leaves open the codes that miss the Cadambe-Mazumdar bound. Of the twelve such codes with locality at least four listed there, the formula shows that five have a strictly smaller optimal locality and seven are optimal.
 
@@ -25,7 +25,7 @@ The first case, and the term `j*q`, correspond to constructions and bounds alrea
 Liu, Yang and Liu (J. Statist. Plann. Inference 141 (2011) 3055-3062) define the letter interaction pattern matrix (LIPM) of a regular two-level fractional factorial design and state that it determines the design up to isomorphism. This repository contains two regular designs with 32 factors and 65,536 runs, both of resolution VIII, whose LIPMs agree entry for entry and which are not isomorphic. Their defining contrast subgroups are the Reed-Muller code RM(2,5) and the extended quadratic-residue code of length 32.
 
 Lean: theorems `LIPM.counterexample` and `LIPM.converse_false` in `LIPM/LipmConclusion.lean`.
-Note: [`notes/lipm-counterexample.pdf`](notes/lipm-counterexample.pdf).
+Note: [`notes/lipm-counterexample.pdf`](notes/lipm-counterexample.pdf), also on the alphaXiv AI Track at <https://www.alphaxiv.org/abs/2612.lipm-isomorphism-counterexample>.
 
 The underlying mathematics is classical coding theory. What appears not to have been recorded is that it contradicts the 2011 criterion. The LIPM remains a valid necessary condition, and the example says nothing about designs of small run size.
 
