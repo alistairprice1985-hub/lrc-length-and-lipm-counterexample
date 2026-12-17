@@ -1,0 +1,336 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!55!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\nr}{$^{\dagger}$}
+\newcommand{\repo}{\url{https://github.com/alistairprice1985-hub/lrc-length-and-lipm-counterexample}}
+\setlist{nosep,leftmargin=1.6em}
+
+\hypersetup{pdftitle={The letter interaction pattern matrix does not determine a regular two-level design: non-isomorphic designs with 64 runs},
+  pdfauthor={AI-generated; research process designed and run by Alistair David Bates Price}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries The letter interaction pattern matrix does not\\[2pt] determine a regular two-level design:\\[2pt] non-isomorphic designs with 64 runs\par}
+\vspace{6pt}
+{\large Small counterexamples to a 2011 isomorphism criterion, and where it remains valid\par}
+\vspace{10pt}
+{\normalsize
+Mathematics, computation and exposition: Claude Fable 5.2 (Anthropic), with searches delegated to Claude Opus sub-agents\\
+The earlier $65{,}536$-run example and its Lean proof: OpenAI Codex (GPT-6.3 Astra)\\
+Research process designed and run by Alistair David Bates Price\\[4pt]
+17 December 2026. This note supersedes and corrects the note of 16 December 2026~\cite{V1}.\par}
+\end{center}
+
+\begin{tcolorbox}[colback=black!3,colframe=black!45,boxrule=0.5pt,arc=1.5pt,left=6pt,right=6pt,top=4pt,bottom=4pt]
+\small\textbf{How this note was produced.}
+Everything here was found, checked and written by AI systems. Alistair David Bates Price designed and ran the
+process and supplied the 1991 paper of Chen and Lin; he is not a mathematician or statistician and claims no
+authorship of the mathematics. \textbf{No human specialist has reviewed the mathematics or this note.} Every
+numerical statement is reproduced by two short scripts (Section~\ref{sec:check}). The literature comparison is a
+bounded search, not a determination of priority.
+\end{tcolorbox}
+
+\begin{abstract}\noindent
+Liu, Yang and Liu (2011) stated that the letter interaction pattern matrix (LIPM) determines a regular two-level
+fractional factorial design up to isomorphism. We show that this already fails for $64$ runs: there are two
+non-isomorphic regular $2^{28-22}$ designs, and two non-isomorphic $2^{35-29}$ designs, with identical LIPMs.
+An exhaustive computation shows that the statement is true for every regular design with at most $32$ runs, so
+$64$ is the smallest run size at which it fails. We also give counterexamples of every resolution from III to
+VIII: four mutually non-isomorphic $128$-run designs of resolution IV with $28$ factors (and four with $36$), two
+$1{,}024$-run designs of resolution V, two $2{,}048$-run designs of resolution VI, and the two $32{,}768$-run
+designs of resolution VII that Chen and Lin (1991) used against the earlier letter pattern conjecture, which turn
+out to have identical LIPMs as well. The reason is simple. The LIPM entry of two factors records only the weight
+enumerator of one coset of the defining contrast subgroup, and when the dual code has few distinct weights that
+enumerator carries almost no information. The ingredients are classical coding theory; what appears to be new is
+the conclusion for the 2011 criterion and the small examples.
+\end{abstract}
+
+\section{The criterion}
+
+A regular two-level design with $n$ factors and $2^m$ runs is given by $n$ distinct non-zero vectors
+$s_1,\dots,s_n$ spanning $\F^m$: factor $i$ is the product of the basic factors marked by $s_i$. A set $T$ of
+factors is a \emph{word} if $\sum_{i\in T}s_i=0$. The words form the \emph{defining contrast subgroup} $C$, a
+binary linear code of length $n$ and dimension $n-m$; the \emph{resolution} is the length of its shortest
+non-empty word, and $A_w$ denotes the number of words of length $w$. The \emph{dual code} $D=C^{\perp}$ consists
+of the $2^m$ vectors $d_u=(\langle u,s_1\rangle,\dots,\langle u,s_n\rangle)$, $u\in\F^m$. Two designs are
+\emph{isomorphic} if one arises from the other by relabelling factors, reordering runs and switching levels;
+equivalently, if a linear bijection of $\F^m$ carries one set of vectors to the other; equivalently, if the two
+codes $C$ differ by a permutation of coordinates.
+
+Liu, Yang and Liu~\cite{LYL} (read in full) define the LIPM by
+\begin{align*}
+M(i,i,w)&=\#\{\text{words of length } w \text{ containing } i\},\\
+M(i,j,w)&=\#\{\text{words of length } w \text{ containing } i \text{ and } j\}\qquad(i\neq j),
+\end{align*}
+and call two LIPMs equivalent if one simultaneous permutation of the factors matches all entries. Isomorphic
+designs have equivalent LIPMs. Their Theorem~1 asserts the converse: ``An LIPM could uniquely determine a design
+under isomorphism''. The published proof rests on a lemma saying that relabelling factors rearranges the LIPM. That
+shows that the map from designs to LIPMs respects relabelling, not that it is one-to-one, which is what the
+theorem needs. Later papers repeat the statement, for example~\cite{WM}; we found no published correction
+(Section~\ref{sec:scope}).
+
+\section{What the LIPM records}
+
+For $x\in\F^m$ let $E_x(j)$ be the number of $j$-subsets of the factors whose vectors sum to $x$. For $x=s_a+s_b$
+this is the number of sets of $j$ factors whose product is aliased with the two-factor interaction $ab$; in
+coding terms $E_x$ is the weight enumerator of the coset of $C$ with syndrome $x$.
+
+\begin{lemma}\label{lem:coset}
+For distinct factors $a,b$ and every $j$ (terms with a negative index are zero),
+\begin{align*}
+E_{s_a+s_b}(j)={}&M(a,b,j+2)+M(a,a,j)+M(b,b,j)-2M(a,b,j)\\
+&+A_{j-2}-M(a,a,j-2)-M(b,b,j-2)+M(a,b,j-2).
+\end{align*}
+Hence, given the diagonal of the LIPM, the entry $M(a,b,\cdot)$ and the coset enumerator $E_{s_a+s_b}$ determine
+each other.
+\end{lemma}
+\begin{proof}
+Sort the $j$-subsets with sum $s_a+s_b$ by whether they contain $a$ and $b$. Removing $a$ and $b$, or adding
+them, turns the four classes into words that contain both, exactly one, or neither of $a,b$, of lengths $j+2$,
+$j$, $j$ and $j-2$. The second statement follows by induction on $j$.
+\end{proof}
+
+So the LIPM is the following object: the complete graph on the factors, with vertex $a$ labelled by
+$M(a,a,\cdot)$ and edge $\{a,b\}$ labelled by the coset enumerator of the interaction $ab$. Coset enumerators are
+governed by a classical theorem.
+
+\begin{lemma}[Delsarte; see~\cite{MS}\nr, Chapter~6]\label{lem:delsarte}
+Suppose $D$ has exactly $r$ distinct non-zero weights. Then for every $x$ the enumerator $E_x$ is determined by
+the weight distribution of $D$ and the numbers $E_x(0),\dots,E_x(r-1)$. If every word of $C$ has even length,
+then for every $x$ that is a sum of an even number of the $s_i$ the same holds with $r$ the number of distinct
+non-zero weights of $D$ other than $n$.
+\end{lemma}
+\begin{proof}[Sketch]
+$E_x$ and the numbers $B_x(e)=\#\{u:\langle u,x\rangle=0,\ \mathrm{wt}(d_u)=e\}$ determine each other by the
+MacWilliams transform. The moments $\sum_{\langle u,x\rangle=0}\mathrm{wt}(d_u)^t$, $t<r$, determine the $B_x(e)$,
+and the $t$-th moment counts the ways of writing $0$ or $x$ as a sum of at most $t$ of the $s_i$. In the even case
+the word of weight $n$ is orthogonal to $x$ and is known in advance.
+\end{proof}
+
+\begin{proposition}\label{prop:two}
+If $D$ has exactly two non-zero weights, then $M(a,a,\cdot)$ is the same for all factors and $M(a,b,\cdot)$
+depends only on whether $ab$ is aliased with a main effect, that is, whether $s_a+s_b$ is one of the $s_i$. Two
+such designs with the same $n$, $m$ and weights have equivalent LIPMs if and only if their \emph{alias graphs}
+(factors $a,b$ joined when $s_a+s_b$ is one of the $s_i$) are isomorphic.
+\end{proposition}
+
+\begin{proposition}\label{prop:am}
+If the number of distinct non-zero weights of $D$ not exceeding $n-2$ is at most $d-2$, where $d$ is the
+resolution, then $M(a,a,w)=wA_w/n$ and $M(a,b,w)=w(w-1)A_w/(n(n-1))$ for all $a\neq b$: the LIPM is determined by
+the word length pattern alone.
+\end{proposition}
+
+Proposition~\ref{prop:two} is Lemma~\ref{lem:delsarte} with $r=2$, since $E_x(1)$ says whether $x$ is one of the
+$s_i$. Proposition~\ref{prop:am} is the theorem of Assmus and Mattson~\cite{AM}\nr\ for $t=2$ (the words of each
+length form a $2$-design); it also follows from Lemma~\ref{lem:delsarte}, because for $x=s_a+s_b$ the numbers
+$E_x(j)$ with $j\le d-3$ do not depend on the pair. In either situation any two non-isomorphic designs with the
+same parameters, and in the first case isomorphic alias graphs, contradict Theorem~1 of~\cite{LYL}.
+
+\section{Counterexamples}\label{sec:examples}
+
+Vectors of $\F^6$ are written $x=(x_1,\dots,x_6)$.
+
+\begin{theorem}[64 runs, resolution III]\label{thm:64}
+Let design $A$ have as its factors the $28$ vectors $x\in\F^6$ with $x_1x_2+x_3x_4+x_5x_6=1$, and design $B$ the
+$28$ vectors with $x_1x_2x_3+x_1x_4+x_2x_5+x_3x_6=1$. Both are regular $2^{28-22}$ designs of resolution III with
+$56$ words of length three, their LIPMs are equivalent, and they are not isomorphic: $B$ contains eight sets of
+seven factors closed under multiplication, and $A$ contains none. The same holds for the two $2^{35-29}$ designs
+whose factors are the $35$ non-zero vectors at which the respective function is $0$; these contain $30$ and $22$
+such sets.
+\end{theorem}
+
+Both functions are bent, so in each case $D$ has the two non-zero weights $12$ and $16$ (for $35$ factors: $16$
+and $20$), and Proposition~\ref{prop:two} applies. The alias graph of $A$ is the triangular graph $T(8)$; that of
+$B$ is isomorphic to it, which was found and checked by computer, with the explicit relabelling in the script.
+Design $A$'s factors are the points off the hyperbolic quadric of $\mathrm{PG}(5,2)$. The pair was found by an
+automated search over unions of orbits of small cyclic groups, and then identified.
+
+\begin{theorem}[128 runs, resolution IV]\label{thm:128}
+For a bent function $f$ on $\F^6$ with $28$ ones, take as factors the vectors $(1,x)\in\F^7$ with $f(x)=1$. This
+is a regular $2^{28-21}$ design of resolution IV with $315$ words of length four, and its LIPM is the same for
+every such $f$. The four functions
+$x_1x_2+x_3x_4+x_5x_6$; $\ x_1x_2x_3+x_1x_4+x_2x_5+x_3x_6$;
+$\ x_1x_2x_3+x_2x_4x_5+x_1x_2+x_1x_4+x_2x_6+x_3x_5+x_4x_5$;
+$\ x_1x_2x_3+x_2x_4x_5+x_3x_4x_6+x_1x_4+x_2x_6+x_3x_4+x_3x_5+x_3x_6+x_4x_5+x_4x_6$
+give four mutually non-isomorphic designs: the numbers of four-factor sets lying in exactly six words of length
+six are $5040$, $3248$, $2800$ and $2576$. Using the $36$ zeros of each function instead gives four mutually
+non-isomorphic $2^{36-29}$ designs of resolution IV with one common LIPM.
+\end{theorem}
+
+Here every word has even length and $D$ has the weights $12$, $16$ and $28$ ($16$, $20$ and $36$), so
+Proposition~\ref{prop:am} applies with $d=4$. The four functions represent the four classes of bent functions in
+six variables~\cite{Ro}\nr; a random sample of $1{,}200$ further bent functions produced no fifth isomorphism
+class. The construction works for bent functions in any even number $2k$ of variables and gives designs with
+$2^{2k+1}$ runs and $2^{2k-1}\pm2^{k-1}$ factors. For $k=4$ there are $99270589265934370305785861242880$ bent
+functions~\cite{LL}\nr, so at least $3\times10^{10}$ mutually non-isomorphic $512$-run designs with $120$ factors
+share a single LIPM. (Isomorphic designs of this kind have affinely equivalent supports, and the affine group
+of $\F^8$ has about $1.37\times10^{21}$ elements.)
+
+\begin{theorem}[1,024 and 2,048 runs, resolutions V and VI]\label{thm:gold}
+Identify $\F^5$ with the field $\mathrm{GF}(32)$. For $e\in\{3,5\}$ take as factors the $31$ vectors
+$(x,x^{e})\in\F^{10}$, $x\neq0$. The two designs are regular $2^{31-21}$ designs of resolution V with identical
+LIPMs, and they are not isomorphic: the numbers of four-factor sets lying in no word of length seven are $1085$
+and $930$. Taking instead the $32$ vectors $(1,x,x^{e})\in\F^{11}$, $x\in\mathrm{GF}(32)$, gives two
+non-isomorphic $2^{32-21}$ designs of resolution VI with identical LIPMs, in which the number of words of each
+length through any three factors is constant as well.
+\end{theorem}
+
+Here $D$ has the three non-zero weights $12,16,20$ and Proposition~\ref{prop:am} applies with $d=5$. The codes
+$C$ are the two cyclic codes of length $31$ with zeros $\{\alpha,\alpha^{3}\}$ (the double-error-correcting BCH
+code) and $\{\alpha,\alpha^{5}\}$. The same argument applies to any two inequivalent almost bent functions on
+$\mathrm{GF}(2^m)$, $m$ odd: their codes have the same three weights~\cite{CCZ}\nr, and inequivalent functions
+give inequivalent codes~\cite{BDKM}\nr. For $m=7$ we checked that the exponents $3$, $5$ and $9$ give identical
+LIPMs ($127$ factors, $16{,}384$ runs); we did not ourselves verify their non-isomorphism.
+
+\begin{theorem}[32,768 and 65,536 runs, resolutions VII and VIII]\label{thm:cl}
+The two $2^{31-16}$ designs of resolution VII in Table~1 of Chen and Lin~\cite{CL} (read in full), which have
+identical letter pattern matrices and are not isomorphic, also have identical LIPMs. Their defining contrast
+subgroups are, up to relabelling, the second-order Reed--Muller code of length $32$ and the extended
+quadratic-residue code of length $32$, each with one coordinate deleted.
+\end{theorem}
+
+So the pair that refuted the letter pattern conjecture of Draper and Mitchell~\cite{DM}\nr\ in 1991 already
+refutes the 2011 criterion. Both codes of length $32$ are self-dual with weights $8,12,16,20,24,32$, and after
+deleting a coordinate $D$ has the five weights $8,12,16,20,24$ while $d=7$. The two designs of the earlier
+note~\cite{V1}, with $32$ factors, $65{,}536$ runs and resolution VIII, are the same two codes without the
+deletion; that example is formalised in Lean. Chen and Lin state that their examples were adapted from the coding
+literature. In the copy we read, generator $\overline{23}$ of their design (a) is printed as
+$1357\,\overline{12}\,\overline{13}\,\overline{15}$, which gives a word of length five; with
+$1357\,\overline{12}\,\overline{14}\,\overline{15}$, as the pattern of the neighbouring generators suggests, the
+design has exactly the word length pattern and the properties stated in the paper. Several later accounts
+describe these designs as $2^{31-15}$; the paper has $2^{31-16}$, with $32{,}768$ runs.
+
+\begin{table}[h]\centering\small\setlength{\tabcolsep}{4.5pt}
+\caption{Non-isomorphic regular designs with equivalent LIPMs.}\label{tab:all}
+\begin{tabular}{@{}rlclll@{}}
+\toprule
+runs & design & resolution & number & source of the codes & checked by\\
+\midrule
+64 & $2^{28-22}$, $2^{35-29}$ & III & 2 each & bent functions & script\\
+128 & $2^{28-21}$, $2^{36-29}$ & IV & 4 each & bent functions & script\\
+1,024 & $2^{31-21}$ & V & 2 & Gold functions & script\\
+2,048 & $2^{32-21}$ & VI & 2 & the same, extended & script\\
+32,768 & $2^{31-16}$ & VII & 2 & Chen and Lin (1991) & script\\
+65,536 & $2^{32-16}$ & VIII & 2 & same codes, length 32 & Lean, script\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Small designs}\label{sec:small}
+
+\begin{theorem}\label{thm:small}
+\begin{enumerate}[label=(\roman*)]
+\item No two non-isomorphic regular two-level designs with at most $32$ runs have equivalent LIPMs. With
+Theorem~\ref{thm:64}, $64$ is therefore the smallest run size at which Theorem~1 of~\cite{LYL} fails.
+\item No two non-isomorphic regular $64$-run designs with at most $15$ factors, or with at least $48$ factors,
+have equivalent LIPMs.
+\end{enumerate}
+\end{theorem}
+
+This is an exhaustive computation, and it can be re-checked without trusting the program that produced it.
+For (i), the repository contains a list of $1{,}371$ sets of non-zero vectors of $\F^5$. The script
+\texttt{checks/lipm\_small\_designs.py} verifies two things. First, listed sets with the same number of factors
+have pairwise different collections of LIPM rows, so no two are isomorphic and no two have equivalent LIPMs.
+Second, for every size $n$ the orbit lengths $|\mathrm{GL}(5,2)|/|\mathrm{Stab}(S)|$ of the listed $n$-sets add
+up to $\binom{31}{n}$, so every set of non-zero vectors is equivalent to exactly one listed set. A set spanning a
+subspace of dimension $r$ is a $2^r$-run design, so the list contains every regular design with at most $32$
+runs: $1$, $2$, $6$, $36$ and $1{,}326$ of the sets are designs with $2$, $4$, $8$, $16$ and $32$ runs. For
+(ii), the same is done for the $19{,}829$ sets of at most $15$ non-zero vectors of $\F^6$ and for their
+complements. The lists were produced by an orderly enumeration written and run by an AI agent. Their sizes also
+agree with Burnside's lemma, evaluated from the conjugacy classes of the two groups and, for $\mathrm{GL}(5,2)$,
+again by brute force over all $9{,}999{,}360$ matrices.
+
+A $64$-run counterexample therefore has between $16$ and $47$ factors; those of Theorem~\ref{thm:64} have $28$
+and $35$. We do not know whether others exist, or the smallest number of factors of a counterexample of any run
+size. A further enumeration by the same agent, validated in the same way except at its last level, found no pair
+among all regular designs with at most $13$ factors.
+
+\section{Checks}\label{sec:check}
+
+All programs are in the repository
+\begin{center}\repo\end{center}
+The script \texttt{checks/lipm\_small\_counterexamples.py} needs only Python with NumPy and runs in under a
+minute. For each example of Theorems~\ref{thm:64}--\ref{thm:cl} it computes every LIPM
+entry exactly from the $2^m$ words of the dual code by a character sum and compares the designs entry by entry;
+for the examples with at most $2^{22}$ words it also lists every word of the defining contrast subgroup and
+recounts. It then evaluates the statistics quoted in the theorems, which are unchanged by relabelling factors
+and so prove non-isomorphism. Independently, canonical forms computed with the graph isomorphism program Bliss
+gave the same conclusions, with automorphism groups of orders $40320$ for the two alias graphs of
+Theorem~\ref{thm:64}; $1451520$, $10752$, $1920$, $672$ for the four designs of Theorem~\ref{thm:128};
+$155$ for both designs of Theorem~\ref{thm:gold}; and $9999360$ and $465$ for the two codes of
+Theorem~\ref{thm:cl}. A second script, \texttt{checks/lipm\_small\_designs.py} (NumPy and python-igraph, a few minutes), verifies
+Theorem~\ref{thm:small} from the lists in \texttt{checks/data}. Only the $65{,}536$-run example is formalised in a
+proof assistant.
+
+\section{Scope and credit}\label{sec:scope}
+
+\begin{itemize}
+\item \emph{What stands.} Equivalent LIPMs remain a valid necessary condition for isomorphism, and by
+Section~\ref{sec:small} the criterion is sound for all designs with at most $32$ runs, which covers the $16$- and $32$-run
+catalogues in~\cite{LYL}. From $64$
+runs upwards the LIPM cannot be used to conclude that two designs are isomorphic.
+\item \emph{What is classical.} Bent functions, two-weight codes, the theorems of Delsarte and of Assmus and
+Mattson, the Gold codes, and the Reed--Muller and quadratic-residue codes of length $32$ are standard. The
+contribution is Lemma~\ref{lem:coset}, the observation that these facts contradict Theorem~1 of~\cite{LYL} at
+small run sizes, the explicit examples, and the exhaustive check.
+\item \emph{Related invariants.} According to~\cite{ZZ}\nr, a complete search shows that the letter pattern
+matrix already fails for $32$-run designs with $12$ factors, and the coset pattern matrix of~\cite{ZZ} fails for
+$64$-run designs with $14$ factors.
+\item \emph{Search boundary.} On 16 and 17 December 2026 we examined the six works that OpenAlex and Scite list
+as citing~\cite{LYL}, and searched the web and the statistics and coding literature for the constructions used
+here. We found no published counterexample, comment or correction, and no earlier use of these codes against the
+criterion. That is evidence only within those searches.
+\item \emph{Correction of the earlier note.} The note~\cite{V1} said that its authors could not read~\cite{CL}
+and repeated the description of the 1991 designs as $2^{31-15}$. Having read the paper, we record that the
+$65{,}536$-run pair of~\cite{V1} is built from the same two codes as the 1991 pair, so the credit for the pair of
+codes in this setting belongs to Chen and Lin; what~\cite{V1} added is that the pair contradicts the 2011
+criterion, with a formal proof.
+\item \emph{Credit.} No human is an author of the mathematics. Alistair David Bates Price designed and ran the
+process, supplied~\cite{CL} and commissioned this note. Papers marked \nr\ were not read in full by the system that
+wrote it. Two of the authors of~\cite{LYL} and one of the authors of~\cite{CL} were sent the earlier note on 16 December 2026. Nothing here has
+been refereed; corrections are welcome through the repository's issue tracker.
+\end{itemize}
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{AM} E. F. Assmus, Jr., H. F. Mattson, Jr., New 5-designs, \emph{J. Combin. Theory} 6 (1969) 122--151.
+\href{https://doi.org/10.1016/S0021-9800(69)80115-8}{doi:10.1016/S0021-9800(69)80115-8}. \nr
+\bibitem{BDKM} K. A. Browning, J. F. Dillon, R. E. Kibler, M. T. McQuistan, APN polynomials and related codes, \emph{J. Combin. Inform. System Sci.} 34 (2009) 135--159. \nr
+\bibitem{CCZ} C. Carlet, P. Charpin, V. Zinoviev, Codes, bent functions and permutations suitable for DES-like cryptosystems, \emph{Des. Codes Cryptogr.} 15 (1998) 125--156.
+\href{https://doi.org/10.1023/A:1008344232130}{doi:10.1023/A:1008344232130}. \nr
+\bibitem{CL} J. Chen, D. K. J. Lin, On the identity relationships of $2^{k-p}$ designs, \emph{J. Statist. Plann. Inference} 28 (1991) 95--98.
+\href{https://doi.org/10.1016/0378-3758(91)90062-J}{doi:10.1016/0378-3758(91)90062-J}.
+\bibitem{DM} N. R. Draper, T. J. Mitchell, Construction of a set of 512-run designs of resolution $\ge 5$ and a set of even 1024-run designs of resolution $\ge 6$, \emph{Ann. Math. Statist.} 41 (1970) 876--887.
+\href{https://doi.org/10.1214/aoms/1177696965}{doi:10.1214/aoms/1177696965}. \nr
+\bibitem{LL} P. Langevin, G. Leander, Counting all bent functions in dimension eight 99270589265934370305785861242880, \emph{Des. Codes Cryptogr.} 59 (2011) 193--205.
+\href{https://doi.org/10.1007/s10623-010-9455-z}{doi:10.1007/s10623-010-9455-z}. \nr
+\bibitem{LYL} Y. Liu, J.-F. Yang, M.-Q. Liu, Isomorphism check in fractional factorial designs via letter interaction pattern matrix, \emph{J. Statist. Plann. Inference} 141 (2011) 3055--3062.
+\href{https://doi.org/10.1016/j.jspi.2011.03.027}{doi:10.1016/j.jspi.2011.03.027}.
+\bibitem{MS} F. J. MacWilliams, N. J. A. Sloane, \emph{The Theory of Error-Correcting Codes}, North-Holland, Amsterdam, 1977. \nr
+\bibitem{Ro} O. S. Rothaus, On ``bent'' functions, \emph{J. Combin. Theory Ser. A} 20 (1976) 300--305.
+\href{https://doi.org/10.1016/0097-3165(76)90024-8}{doi:10.1016/0097-3165(76)90024-8}. \nr
+\bibitem{V1} Two regular $2^{32-16}$ designs with identical letter interaction pattern matrices that are not isomorphic, AI-generated note, 16 December 2026,
+\url{https://www.alphaxiv.org/abs/2612.lipm-isomorphism-counterexample}.
+\bibitem{WM} C. Wang, R. W. Mee, A more efficient isomorphism check for two-level nonregular designs, \emph{Statist. Sinica} 34 (2024) 2183--2197.
+\href{https://doi.org/10.5705/ss.202022.0200}{doi:10.5705/ss.202022.0200}. \nr
+\bibitem{ZZ} Y. Zhu, P. Zeng, On the coset pattern matrices and minimum $M$-aberration of $2^{n-p}$ designs, \emph{Statist. Sinica} 15 (2005) 717--730.
+\url{https://www3.stat.sinica.edu.tw/statistica/oldpdf/A15n39.pdf}. \nr
+\end{thebibliography}
+
+\end{document}

@@ -1,8 +1,10 @@
 # Two machine-checked results from an autonomous AI research run
 
-Lean 4 proofs of (1) the exact maximum length of binary linear codes with minimum distance four and all-symbol locality, and (2) a counterexample to a published isomorphism criterion for fractional factorial designs.
+Lean 4 proofs of (1) the exact maximum length of binary linear codes with minimum distance four and all-symbol locality, and (2) a counterexample to a published isomorphism criterion for fractional factorial designs. Since 17 December 2026 the repository also holds much smaller counterexamples to that criterion, down to 64 runs, and an exhaustive check that it holds below that size.
 
 > **Read this first.** The mathematics in this repository (the statements, the proofs and the Lean code in `H11/` and `LIPM/`) was produced by an AI system, OpenAI Codex, working autonomously. The research process was designed and run by **Alistair David Bates Price**, who is not a mathematician and claims no authorship of the mathematics. A second AI system, Claude (Anthropic), compared the results with the literature, rebuilt the proofs from source, and wrote `Check.lean`, the programs in `checks/`, the two notes in `notes/` and this page.
+>
+> On 17 December 2026 Claude added the results of `notes/lipm-small-counterexamples.pdf` (section 2 below). Those are its own work, checked by the scripts in `checks/` and not formalised in Lean.
 >
 > **No human specialist has reviewed any of it.** The proofs compile from source. The statements about novelty rest on a bounded literature search and are not a claim of priority.
 
@@ -20,14 +22,24 @@ Note: [`notes/h11-exact-length.pdf`](notes/h11-exact-length.pdf), also on the al
 
 The first case, and the term `j*q`, correspond to constructions and bounds already in the literature. The second term, and the upper bound in the second case, appear to be new. The nearest prior work is Li, Yang, Rao and Fu, *On binary locally repairable codes with distance four*, Finite Fields Appl. 72 (2021) 101793, which leaves open the codes that miss the Cadambe-Mazumdar bound. Of the twelve such codes with locality at least four listed there, the formula shows that five have a strictly smaller optimal locality and seven are optimal.
 
-### 2. A counterexample to the LIPM isomorphism criterion (`LIPM/`)
+### 2. The LIPM isomorphism criterion fails from 64 runs upwards (`checks/`, `LIPM/`)
 
-Liu, Yang and Liu (J. Statist. Plann. Inference 141 (2011) 3055-3062) define the letter interaction pattern matrix (LIPM) of a regular two-level fractional factorial design and state that it determines the design up to isomorphism. This repository contains two regular designs with 32 factors and 65,536 runs, both of resolution VIII, whose LIPMs agree entry for entry and which are not isomorphic. Their defining contrast subgroups are the Reed-Muller code RM(2,5) and the extended quadratic-residue code of length 32.
+Liu, Yang and Liu (J. Statist. Plann. Inference 141 (2011) 3055-3062) define the letter interaction pattern matrix (LIPM) of a regular two-level fractional factorial design and state that it determines the design up to isomorphism.
 
-Lean: theorems `LIPM.counterexample` and `LIPM.converse_false` in `LIPM/LipmConclusion.lean`.
-Note: [`notes/lipm-counterexample.pdf`](notes/lipm-counterexample.pdf), also on the alphaXiv AI Track at <https://www.alphaxiv.org/abs/2612.lipm-isomorphism-counterexample>.
+**Current note (17 December 2026):** [`notes/lipm-small-counterexamples.pdf`](notes/lipm-small-counterexamples.pdf), also on the alphaXiv AI Track at <https://www.alphaxiv.org/abs/2612.lipm-isomorphism-counterexample> (second version).
 
-The underlying mathematics is classical coding theory. What appears not to have been recorded is that it contradicts the 2011 criterion. The LIPM remains a valid necessary condition, and the example says nothing about designs of small run size.
+- **The statement fails at 64 runs.** Take as factors the 28 vectors `x` of `F_2^6` with `x1x2 + x3x4 + x5x6 = 1`, and the 28 vectors with `x1x2x3 + x1x4 + x2x5 + x3x6 = 1`. These are two regular `2^(28-22)` designs of resolution III with equivalent LIPMs, and they are not isomorphic. The 35 non-zero vectors at which each function is 0 give two `2^(35-29)` designs with the same property.
+- **It holds below 64 runs.** No two non-isomorphic regular designs with at most 32 runs have equivalent LIPMs (all 1,371 such designs were enumerated). So 64 is the smallest run size at which the 2011 statement fails. Among 64-run designs there is no further pair with at most 15 or at least 48 factors; designs with 16 to 47 factors were not enumerated.
+- **Every resolution from III to VIII.** Four mutually non-isomorphic 128-run designs of resolution IV with 28 factors share one LIPM (and four with 36 factors); two 1,024-run designs of resolution V; two 2,048-run designs of resolution VI; and the two 32,768-run designs of resolution VII of Chen and Lin (J. Statist. Plann. Inference 28 (1991) 95-98), which were used against the earlier letter pattern conjecture and turn out to have identical LIPMs as well.
+- **Why.** The LIPM entry of two factors is equivalent to the weight enumerator of one coset of the defining contrast subgroup. When the dual code has few distinct weights, that enumerator carries almost no information.
+
+These results are checked by the two Python scripts described below. They are not formalised in Lean.
+
+**Earlier note (16 December 2026):** [`notes/lipm-counterexample.pdf`](notes/lipm-counterexample.pdf). Two regular designs with 32 factors and 65,536 runs, both of resolution VIII, whose LIPMs agree entry for entry and which are not isomorphic. Their defining contrast subgroups are the Reed-Muller code RM(2,5) and the extended quadratic-residue code of length 32. Lean: theorems `LIPM.counterexample` and `LIPM.converse_false` in `LIPM/LipmConclusion.lean`.
+
+> **Correction to the earlier note.** It says that its authors could not read Chen and Lin (1991) and repeats a description of the 1991 designs as `2^(31-15)`. The paper has `2^(31-16)` designs of resolution VII, and they are built from the same two codes, each with one coordinate deleted. The 65,536-run pair is therefore the 1991 pair with one factor added. Credit for that pair of codes in this setting belongs to Chen and Lin; what the earlier note adds is the observation that the pair contradicts the 2011 criterion, and the Lean proof.
+
+The underlying mathematics is classical coding theory. What appears not to have been recorded is that it contradicts the 2011 criterion, already at small run sizes. The LIPM remains a valid necessary condition for isomorphism.
 
 ## What is not claimed
 
@@ -66,13 +78,17 @@ These are the three standard axioms of Lean with Mathlib. The sources contain no
 The programs in `checks/` were written independently of the Lean proofs.
 
 ```sh
+python3 checks/lipm_small_counterexamples.py   # needs numpy; about 20 seconds
+python3 checks/lipm_small_designs.py           # needs numpy and python-igraph; about 90 seconds
 python3 checks/lipm_check.py     # needs numpy; about 3 seconds
 python3 checks/h11_check.py      # needs numpy; about 10 seconds
 gcc -O3 -o h11_exhaustive checks/h11_exhaustive.c && ./h11_exhaustive
 gcc -O3 -o h11_bb checks/h11_branch_and_bound.c && ./h11_bb 3 6 60
 ```
 
-- `lipm_check.py` builds both codes from first principles and verifies the weight distribution, the equality of the two LIPMs at every entry, and the invariant that separates the designs (every four factors lie in a word of length eight in one design; 11,160 of the 35,960 four-sets do not in the other). It also checks the 31-factor variant described in the note.
+- `lipm_small_counterexamples.py` rebuilds every example of the 17 December note (64, 128, 1,024, 2,048 and 32,768 runs), computes each LIPM entry exactly in two independent ways, compares the designs entry by entry, and evaluates a counting statistic that separates each pair, which proves that they are not isomorphic.
+- `lipm_small_designs.py` reads the lists in `checks/data/` (every set of non-zero vectors of `F_2^5` up to equivalence, and every set of at most 15 non-zero vectors of `F_2^6`) and verifies that each list is complete, by adding up orbit lengths, and that no two listed designs have equivalent LIPMs.
+- `lipm_check.py` (earlier note) builds both codes from first principles and verifies the weight distribution, the equality of the two LIPMs at every entry, and the invariant that separates the designs (every four factors lie in a word of length eight in one design; 11,160 of the 35,960 four-sets do not in the other). It also checks the 31-factor variant described in the note.
 - `h11_check.py` builds a code of the claimed length for every `b <= 10` and every `q` (2,046 cases) and verifies it from first principles; verifies seven explicit codes, including `[26,18,4]` with locality 4 and `[145,132,4]` with locality 16; and compares the formula with the construction of the 2021 paper.
 - `h11_exhaustive.c` enumerates every admissible parity-check matrix for `b = 3, 4, 5` and confirms the formula for all 28 pairs `(b, q)`.
 - `h11_branch_and_bound.c` confirms the formula, in both directions, for `b = 6` (all `q <= 7`) and, with `./h11_bb 7 7 25`, for `b = 7` with `q <= 8`. For `b = 7` and `9 <= q <= 15` it finds codes of the claimed length but does not finish excluding longer ones in that time.
@@ -87,7 +103,8 @@ These programs test the upper bound of result 1 only for `b <= 7`. For larger `b
 | `LIPM/` | 20 Lean files, 1,418 lines: result 2 | Codex; unchanged |
 | `Check.lean` | Axiom printout; the corollary `Release.hasCode_iff` (a code of length `n` exists exactly when `n <= N(b, q)`); evaluated cases, including the seventeen codes of the 2021 paper | Claude |
 | `checks/` | Independent programs described above | Claude |
-| `notes/` | The two notes, as PDF and LaTeX | Claude |
+| `checks/data/` | Lists of orbit representatives used by `lipm_small_designs.py` | a Claude sub-agent; verified by the script |
+| `notes/` | The three notes, as PDF and LaTeX | Claude |
 | `lakefile.toml`, `lean-toolchain`, `lake-manifest.json` | Build configuration with pinned versions | Claude |
 | `SHA256SUMS` | Hashes of the 32 Lean files in `H11/` and `LIPM/` | Claude |
 
@@ -97,7 +114,8 @@ These programs test the upper bound of result 1 only for `b <= 7`. For larger `b
 - According to that repository's git history, the H11 files were last changed on 14 December 2026 and the LIPM files were committed on 15 December 2026.
 - The project was developed on Windows with Lean 4.30.0 and Mathlib at the commit above. For this release the files were rebuilt from source on a clean Linux machine with the same pinned versions.
 - The agent ran under a written mandate by Mr Price: an open-ended instruction to look for new mathematics, with proofs checked in Lean, adversarial self-review, and a label on every result that its priority is unresolved. The mandate names no topic; the agent chose both problems. The Codex configuration on his machine names the model GPT-6.3 Astra; the project files do not record it.
-- The literature comparison, the checks, the notes and this page were produced on 16 December 2026 by Claude Fable 5.2.
+- The literature comparison, the checks, the first two notes and this page were produced on 16 December 2026 by Claude Fable 5.2.
+- The results of the 17 December note were found by Claude Fable 5.2 on 16 and 17 December 2026, while checking the first LIPM note against Chen and Lin (1991), which Mr Price supplied. The 64-run pair was first found by an automated search run by a Claude Opus sub-agent, and was then identified and verified by Claude Fable 5.2. The lists in `checks/data/` were produced by another Claude Opus sub-agent.
 
 ## Licence
 
