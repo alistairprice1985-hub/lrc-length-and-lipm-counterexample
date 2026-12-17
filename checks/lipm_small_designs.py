@@ -26,9 +26,21 @@ Stabilisers are computed with Bliss (through python-igraph) as the automorphism 
 and the non-zero linear functionals of F_2^m, with an edge when <u, p> = 1 and the points of S marked; its
 automorphisms that respect the marking are exactly the elements of GL(m,2) fixing S.
 
-Needs numpy and python-igraph (0.10 or later).  Run:  python3 lipm_small_designs.py     (about five minutes)
+Two further lists are checked in a different way (third version of the note):
+  data/caps_64run.txt        538 sets of non-zero vectors of F_2^6 with no three vectors summing to zero
+                             (all regular designs of resolution at least IV with at most 64 runs)
+  data/sidon_256run.txt      99 sets of non-zero vectors of F_2^8 with no three and no four vectors summing to zero
+                             (all regular designs of resolution at least V with at most 256 runs)
+For these the script checks (1) as above and
+ (3) Closure.  Every extension of a listed set by one further vector that keeps the defining property is isomorphic
+     to a listed set.  The isomorphism is established by Bliss: two designs are isomorphic exactly when their dual
+     codes differ by a permutation of coordinates, that is, when the bipartite graphs 'factors against non-zero
+     words of the dual code' are isomorphic.  As each list contains a one-vector set, every set with the property
+     is isomorphic to a listed set, by induction on its size.
+
+Needs numpy and python-igraph (0.10 or later).  Run:  python3 lipm_small_designs.py     (about two minutes)
 """
-import collections, hashlib, math, os, sys, time
+import collections, hashlib, itertools, math, os, sys, time
 import numpy as np
 import igraph
 
@@ -88,8 +100,47 @@ def check(path, m, with_complements):
           f"{' (also for the complementary sets)' if with_complements else ''}.  [{time.time() - t0:.0f} s]")
     return runs
 
+def check_closed(path, m, four):
+    """lists of sets with no three (and, if four is set, no four) vectors summing to zero: separation and closure"""
+    t0 = time.time(); N = (1 << m) - 1; par = parity_table(m)
+    sets = [sorted(int(t) for t in line.split()) for line in open(path) if line.strip()]
+    def code_graph(S):
+        n = len(S); X = par[np.arange(1 << m, dtype=np.int64)[:, None] & np.asarray(S, dtype=np.int64)[None, :]]
+        words = sorted({tuple(row) for row in X.tolist()} - {(0,) * n})
+        return igraph.Graph(n=n + len(words), edges=[(i, n + k) for k, w in enumerate(words) for i in range(n) if w[i]]), [0] * n + [1] * len(words)
+    def isomorphic(S, T):
+        gS, cS = code_graph(S); gT, cT = code_graph(T)
+        return gS.vcount() == gT.vcount() and gS.ecount() == gT.ecount() and gS.isomorphic_bliss(gT, color1=cS, color2=cT)
+    def forbidden(S):
+        f = set(S) | {a ^ b for a, b in itertools.combinations(S, 2)}
+        return f | {a ^ b ^ c for a, b, c in itertools.combinations(S, 3)} if four else f
+    def valid(S):
+        return (len(set(S)) == len(S) and all(1 <= v <= N for v in S)
+                and not any(a ^ b ^ c == 0 for a, b, c in itertools.combinations(S, 3))
+                and not (four and any(a ^ b ^ c ^ d == 0 for a, b, c, d in itertools.combinations(S, 4))))
+    def sig(S): return lipm_rows(S, m, par) if len(S) >= 2 else "one vector"
+    by = collections.defaultdict(dict)
+    for S in sets:
+        assert valid(S); h = sig(S); assert h not in by[len(S)], "two listed designs share an LIPM"; by[len(S)][h] = S
+    assert len(by[1]) == 1
+    extensions = tests = 0
+    for S in sets:
+        f = forbidden(S)
+        for p in range(1, N + 1):
+            if p not in f:
+                T = sorted(S + [p]); extensions += 1; h = sig(T)
+                assert h in by.get(len(T), {}), "an extension is not represented in the list"
+                if by[len(T)][h] != T:
+                    assert isomorphic(T, by[len(T)][h]), "equal LIPM rows, not isomorphic"
+                    tests += 1
+    print(f"{os.path.basename(path)}: {len(sets)} sets of 1 to {max(by)} non-zero vectors of F_2^{m}; each of the {extensions} admissible one-vector"
+          f" extensions is isomorphic to a listed set ({tests} isomorphism tests), so the list is complete; LIPMs pairwise inequivalent."
+          f"  [{time.time() - t0:.0f} s]")
+
 if __name__ == "__main__":
     runs = check(os.path.join(HERE, "data", "orbits_32run.txt"), 5, False)
     print("   regular designs by number of runs:", dict(sorted(runs.items())))
     check(os.path.join(HERE, "data", "orbits_64run_15.txt"), 6, True)
+    check_closed(os.path.join(HERE, "data", "caps_64run.txt"), 6, False)
+    check_closed(os.path.join(HERE, "data", "sidon_256run.txt"), 8, True)
     print("all checks passed")
